@@ -57,8 +57,7 @@
 │   ├── ci.yml                     # PR 构建检查
 │   └── deploy.yml                 # main 分支推送自动构建并部署至 EdgeOne
 ├── public/
-│   ├── avatar.jpg                 # 站点头像
-│   └── rss/styles.xsl             # RSS 浏览器可视化样式表
+│   └── avatar.jpg                 # 站点头像
 ├── src/
 │   ├── components/                # Header、Footer、Card、Tag、Datetime 等核心组件
 │   ├── content/

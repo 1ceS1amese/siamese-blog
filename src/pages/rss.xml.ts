@@ -13,7 +13,6 @@ export async function GET(context: APIContext) {
     title: config.site.title,
     description: config.site.description,
     site: siteUrl,
-    stylesheet: "/rss/styles.xsl",
     xmlns: {
       atom: "http://www.w3.org/2005/Atom",
     },
