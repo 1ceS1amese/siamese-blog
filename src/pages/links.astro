@@ -1,0 +1,562 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Breadcrumb from "@/components/Breadcrumb.astro";
+import Main from "@/components/Main.astro";
+import Footer from "@/components/Footer.astro";
+import { friendLinks } from "@/data/links";
+import { useTranslations } from "@/i18n";
+import config from "@/config";
+
+const locale = Astro.currentLocale ?? config.site.lang;
+const t = useTranslations(locale);
+const linksJson = JSON.stringify(friendLinks);
+---
+
+<Layout
+  title={`${t.pages.linksTitle} | ${config.site.title}`}
+  description={t.pages.linksDesc}
+>
+  <Header />
+  <Breadcrumb />
+  <Main pageTitle={t.pages.linksTitle}>
+    <section
+      class="radial-links"
+      aria-label={t.pages.linksTitle}
+      data-radial-root
+      data-links={linksJson}
+    >
+      <div class="radial-links__head">
+        <span class="radial-links__label">Links · {friendLinks.length}</span>
+        <span class="radial-links__hover" data-radial-hover aria-live="polite"></span>
+        <button
+          type="button"
+          class="radial-links__shuffle"
+          data-radial-shuffle
+          aria-label="随机重新排布友链"
+        >
+          ↻ 随机排布
+        </button>
+      </div>
+
+      <div class="radial-card">
+        <!-- Desktop radial constellation -->
+        <div class="radial-stage" data-radial-stage></div>
+
+        <!-- Mobile clean fallback list -->
+        <ul class="radial-mobile" data-radial-mobile></ul>
+      </div>
+    </section>
+  </Main>
+  <Footer />
+</Layout>
+
+<style is:global>
+  .radial-links {
+    margin-bottom: 2.5rem;
+  }
+
+  .radial-links__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.55rem;
+  }
+
+  .radial-links__label {
+    color: var(--muted-foreground);
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+
+  .radial-links__hover {
+    flex: 1;
+    min-width: 0;
+    margin: 0 0.75rem;
+    font-size: 0.8rem;
+    color: var(--muted-foreground);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: center;
+  }
+
+  .radial-links__shuffle {
+    padding: 0.2rem 0.55rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--muted-foreground);
+    font-size: 0.78rem;
+    transition:
+      border-color 0.18s ease,
+      color 0.18s ease;
+  }
+
+  .radial-links__shuffle:hover,
+  .radial-links__shuffle:focus-visible {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .radial-card {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    background: radial-gradient(
+      circle at 50% 46%,
+      color-mix(in srgb, var(--accent) 6%, var(--background)),
+      var(--background) 76%
+    );
+  }
+
+  .radial-stage {
+    position: relative;
+    width: 100%;
+    height: 480px;
+    overflow: hidden;
+  }
+
+  .radial-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .radial-path {
+    fill: none;
+    stroke: var(--border);
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    opacity: 0.85;
+    transition:
+      stroke 0.2s ease,
+      stroke-width 0.2s ease,
+      opacity 0.2s ease;
+  }
+
+  .radial-stage.has-hover .radial-path {
+    opacity: 0.22;
+  }
+
+  .radial-stage.has-hover .radial-path.is-lit {
+    stroke: var(--accent);
+    stroke-width: 2.2;
+    opacity: 1;
+  }
+
+  /* Minimal luminous origin dot (no name box) */
+  .radial-origin {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    background: color-mix(in srgb, var(--accent) 75%, var(--foreground));
+    box-shadow:
+      0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent),
+      0 0 14px color-mix(in srgb, var(--accent) 30%, transparent);
+    pointer-events: none;
+    z-index: 4;
+    transition:
+      transform 0.22s ease,
+      background-color 0.22s ease,
+      box-shadow 0.22s ease;
+  }
+
+  .radial-stage.has-hover .radial-origin {
+    background: var(--accent);
+    transform: translate(-50%, -50%) scale(1.25);
+    box-shadow:
+      0 0 0 6px color-mix(in srgb, var(--accent) 22%, transparent),
+      0 0 18px color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+
+  .radial-node {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    padding: 0.22rem 0.5rem;
+    border-radius: 6px;
+    text-decoration: none;
+    color: var(--foreground);
+    font-size: 0.88rem;
+    font-weight: 500;
+    white-space: nowrap;
+    z-index: 6;
+    transition:
+      color 0.18s ease,
+      opacity 0.18s ease,
+      background-color 0.18s ease;
+  }
+
+  .radial-node--left {
+    transform: translate(-11px, -50%);
+  }
+
+  .radial-node--right {
+    transform: translate(calc(-100% + 11px), -50%);
+    flex-direction: row-reverse;
+  }
+
+  .radial-node--top {
+    transform: translate(-50%, calc(-100% + 10px));
+    flex-direction: column-reverse;
+    gap: 0.28rem;
+  }
+
+  .radial-node--bottom {
+    transform: translate(-50%, -10px);
+    flex-direction: column;
+    gap: 0.28rem;
+  }
+
+  .radial-stage.has-hover .radial-node {
+    opacity: 0.38;
+  }
+
+  .radial-stage.has-hover .radial-node.is-lit {
+    opacity: 1;
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 11%, var(--background));
+    z-index: 15;
+  }
+
+  .radial-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--muted-foreground);
+    flex-shrink: 0;
+    transition:
+      background-color 0.18s ease,
+      box-shadow 0.18s ease,
+      transform 0.18s ease;
+  }
+
+  .radial-node.is-lit .radial-dot {
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
+    transform: scale(1.3);
+  }
+
+  /* Mobile list hidden on desktop */
+  .radial-mobile {
+    display: none;
+    list-style: none;
+    margin: 0;
+    padding: 0.4rem 0;
+  }
+
+  .radial-mobile__link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.18rem;
+    padding: 0.7rem 1rem;
+    border-bottom: 1px dashed var(--border);
+    text-decoration: none;
+    color: var(--foreground);
+  }
+
+  .radial-mobile li:last-child .radial-mobile__link {
+    border-bottom: 0;
+  }
+
+  .radial-mobile__top {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .radial-mobile__name {
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+
+  .radial-mobile__host {
+    margin-left: auto;
+    font-size: 0.75rem;
+    color: var(--muted-foreground);
+  }
+
+  .radial-mobile__desc {
+    padding-left: 0.95rem;
+    font-size: 0.82rem;
+    color: var(--muted-foreground);
+    line-height: 1.45;
+  }
+
+  @media (max-width: 640px) {
+    .radial-stage,
+    .radial-links__hover {
+      display: none;
+    }
+
+    .radial-mobile {
+      display: block;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .radial-path,
+    .radial-origin,
+    .radial-node,
+    .radial-dot {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  interface Friend {
+    name: string;
+    url: string;
+    desc?: string;
+  }
+
+  const SVG_NS = "http://www.w3.org/2000/svg";
+
+  function shuffle<T>(arr: T[]): T[] {
+    const out = [...arr];
+    for (let i = out.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [out[i], out[j]] = [out[j], out[i]];
+    }
+    return out;
+  }
+
+  function getHost(url: string): string {
+    try {
+      return new URL(url).hostname.replace(/^www\./, "");
+    } catch {
+      return url;
+    }
+  }
+
+  function initRadialLinks() {
+    const root = document.querySelector<HTMLElement>("[data-radial-root]");
+    if (!root) return;
+    const raw = root.dataset.links;
+    if (!raw) return;
+
+    const baseLinks: Friend[] = JSON.parse(raw);
+    const stage = root.querySelector<HTMLElement>("[data-radial-stage]");
+    const mobileList = root.querySelector<HTMLElement>("[data-radial-mobile]");
+    const hoverInfo = root.querySelector<HTMLElement>("[data-radial-hover]");
+
+    function render(keepOrder?: Friend[]) {
+      const items = keepOrder ?? shuffle(baseLinks);
+
+      if (hoverInfo) hoverInfo.textContent = "";
+
+      // 1. Desktop radial layout:
+      // Single outer ellipse so ALL rays stay strictly inside and ALL labels
+      // extend strictly outward -> zero ray/text crossings and zero edge clips.
+      if (stage) {
+        stage.innerHTML = "";
+        stage.classList.remove("has-hover");
+
+        const W = Math.max(stage.clientWidth || 720, 320);
+        const H = stage.clientHeight || 480;
+        const cx = W * 0.5;
+        const cy = H * 0.5;
+        const padX = 18;
+        const padY = 44;
+
+        const svg = document.createElementNS(SVG_NS, "svg");
+        svg.setAttribute("class", "radial-svg");
+        svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+        svg.setAttribute("preserveAspectRatio", "none");
+        stage.appendChild(svg);
+
+        const origin = document.createElement("span");
+        origin.className = "radial-origin";
+        origin.setAttribute("aria-hidden", "true");
+        stage.appendChild(origin);
+
+        // Pre-create nodes to measure actual rendered widths after font load
+        const nodes = items.map(item => {
+          const a = document.createElement("a");
+          a.className = "radial-node";
+          a.href = item.url;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.innerHTML = `<span class="radial-dot" aria-hidden="true"></span><span></span>`;
+          a.querySelector("span:last-child")!.textContent = item.name;
+          stage.appendChild(a);
+          return { item, el: a, width: a.offsetWidth, height: a.offsetHeight };
+        });
+
+        const n = nodes.length;
+        const maxLabelW = Math.max(...nodes.map(node => node.width), 90);
+        // Reserve exact room outside the ellipse for the widest label on both sides
+        const rx = Math.max(76, Math.min(W * 0.26, W * 0.5 - maxLabelW - padX));
+        const ry = Math.max(110, H * 0.5 - padY);
+
+        // Start near top with slight random phase while keeping polar slots balanced
+        const startAngle = -Math.PI / 2 + (Math.random() - 0.5) * 0.22;
+
+        // Compute initial perimeter dot coordinates
+        const placed = nodes.map((node, i) => {
+          const angle = startAngle + (i / n) * Math.PI * 2;
+          const cos = Math.cos(angle);
+          const sin = Math.sin(angle);
+          let alignClass: string;
+          if (Math.abs(cos) < 0.22) {
+            alignClass = sin < 0 ? "radial-node--top" : "radial-node--bottom";
+          } else {
+            alignClass = cos >= 0 ? "radial-node--left" : "radial-node--right";
+          }
+          return {
+            ...node,
+            i,
+            angle,
+            alignClass,
+            x: cx + cos * rx,
+            y: cy + sin * ry,
+          };
+        });
+
+        // Relax vertical spacing on left & right sides so adjacent labels never crowd
+        const minGapY = 34;
+        for (const side of ["radial-node--left", "radial-node--right"]) {
+          const group = placed
+            .filter(p => p.alignClass === side)
+            .sort((a, b) => a.y - b.y);
+          for (let pass = 0; pass < 4; pass++) {
+            for (let k = 1; k < group.length; k++) {
+              const diff = group[k].y - group[k - 1].y;
+              if (diff < minGapY) {
+                const shift = (minGapY - diff) / 2;
+                group[k - 1].y = Math.max(padY, group[k - 1].y - shift);
+                group[k].y = Math.min(H - padY, group[k].y + shift);
+              }
+            }
+          }
+        }
+
+        placed.forEach(p => {
+          const { el: a, item, alignClass, i } = p;
+          a.classList.add(alignClass);
+
+          // Final safety clamp on dot coordinates
+          let x = p.x;
+          let y = p.y;
+          if (alignClass === "radial-node--left") {
+            x = Math.min(x, W - padX - p.width + 11);
+          } else if (alignClass === "radial-node--right") {
+            x = Math.max(x, padX + p.width - 11);
+          } else {
+            x = Math.max(padX + p.width / 2, Math.min(W - padX - p.width / 2, x));
+          }
+          y = Math.max(padY, Math.min(H - padY, y));
+
+          a.style.left = `${(x / W) * 100}%`;
+          a.style.top = `${(y / H) * 100}%`;
+
+          // Silky inward-bowing radial curve from center origin to perimeter dot
+          const dx = x - cx;
+          const dy = y - cy;
+          const dist = Math.hypot(dx, dy);
+          const actualAngle = Math.atan2(dy, dx);
+          // Subtle bow keeping every curve cleanly inside the ellipse
+          const bow = (i % 2 === 0 ? 0.1 : -0.1);
+          const mx = cx + Math.cos(actualAngle + bow) * dist * 0.52;
+          const my = cy + Math.sin(actualAngle + bow) * dist * 0.52;
+
+          const path = document.createElementNS(SVG_NS, "path");
+          path.setAttribute("class", "radial-path");
+          path.setAttribute(
+            "d",
+            `M ${cx.toFixed(1)} ${cy.toFixed(1)} Q ${mx.toFixed(1)} ${my.toFixed(1)}, ${x.toFixed(1)} ${y.toFixed(1)}`
+          );
+          svg.appendChild(path);
+
+          const enter = () => {
+            stage.classList.add("has-hover");
+            a.classList.add("is-lit");
+            path.classList.add("is-lit");
+            if (hoverInfo) {
+              hoverInfo.textContent = item.desc
+                ? `${item.name} · ${item.desc}`
+                : `${item.name} · ${getHost(item.url)}`;
+            }
+          };
+
+          const leave = () => {
+            stage.classList.remove("has-hover");
+            a.classList.remove("is-lit");
+            path.classList.remove("is-lit");
+            if (hoverInfo) hoverInfo.textContent = "";
+          };
+
+          a.addEventListener("mouseenter", enter);
+          a.addEventListener("mouseleave", leave);
+          a.addEventListener("focus", enter);
+          a.addEventListener("blur", leave);
+        });
+      }
+
+      // 2. Mobile fallback list (keeps same shuffled order)
+      if (mobileList) {
+        mobileList.innerHTML = "";
+        items.forEach(item => {
+          const li = document.createElement("li");
+          const a = document.createElement("a");
+          a.className = "radial-mobile__link";
+          a.href = item.url;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.innerHTML = `<span class="radial-mobile__top"><span class="radial-dot" aria-hidden="true"></span><span class="radial-mobile__name"></span><span class="radial-mobile__host"></span></span><span class="radial-mobile__desc"></span>`;
+          a.querySelector(".radial-mobile__name")!.textContent = item.name;
+          a.querySelector(".radial-mobile__host")!.textContent = getHost(item.url);
+          const descNode = a.querySelector<HTMLElement>(".radial-mobile__desc")!;
+          if (item.desc) {
+            descNode.textContent = item.desc;
+          } else {
+            descNode.remove();
+          }
+          li.appendChild(a);
+          mobileList.appendChild(li);
+        });
+      }
+
+      return items;
+    }
+
+    let currentItems = render();
+
+    // Re-measure once web fonts finish loading so monospace width is exact
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(() => render(currentItems));
+    }
+
+    const shuffleBtn = root.querySelector<HTMLButtonElement>("[data-radial-shuffle]");
+    if (shuffleBtn && !shuffleBtn.dataset.bound) {
+      shuffleBtn.dataset.bound = "1";
+      shuffleBtn.addEventListener("click", () => {
+        currentItems = render();
+      });
+    }
+
+    if (stage && !stage.dataset.resizeBound) {
+      stage.dataset.resizeBound = "1";
+      let timer: number | undefined;
+      window.addEventListener("resize", () => {
+        window.clearTimeout(timer);
+        timer = window.setTimeout(() => render(currentItems), 120);
+      });
+    }
+  }
+
+  document.addEventListener("astro:page-load", initRadialLinks);
+</script>

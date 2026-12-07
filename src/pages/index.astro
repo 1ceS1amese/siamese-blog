@@ -1,0 +1,133 @@
+---
+import { getCollection } from "astro:content";
+import { getRelativeLocaleUrl } from "astro:i18n";
+import IconRss from "@/assets/icons/IconRss.svg";
+import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import Socials from "@/components/Socials.astro";
+import Card from "@/components/Card.astro";
+import LinkButton from "@/components/LinkButton.astro";
+import { getSortedPosts } from "@/utils/getSortedPosts";
+import { useTranslations } from "@/i18n";
+import config from "@/config";
+
+const { socials, posts: postsConfig } = config;
+
+const locale = Astro.currentLocale ?? config.site.lang;
+const t = useTranslations(locale);
+
+const posts = await getCollection("posts");
+const sortedPosts = getSortedPosts(posts);
+const featuredPosts = sortedPosts.filter(({ data }) => data.featured);
+const recentPosts = sortedPosts.filter(({ data }) => !data.featured);
+const homePath = getRelativeLocaleUrl(locale, "");
+---
+
+<Layout>
+  <Header />
+  <main
+    id="main-content"
+    data-layout="index"
+    data-home-path={homePath}
+    class="app-layout my-1"
+  >
+    <section
+      id="hero"
+      class="border-border border-s-accent bg-muted/45 mt-6 border border-s-[3px] px-5 py-5 sm:mt-8 sm:px-6 sm:py-6"
+    >
+      <div class="mb-4 flex items-center gap-4">
+        <img
+          src={`${import.meta.env.BASE_URL.replace(/\/?$/, "/")}avatar.jpg`}
+          alt={config.site.author}
+          width="72"
+          height="72"
+          class="border-accent/70 size-16 rounded-full border-2 object-cover sm:size-18"
+        />
+        <div>
+          <h1 class="inline-block text-2xl font-bold tracking-tight sm:text-3xl">
+            {config.site.author}
+          </h1>
+          <p class="text-muted-foreground mt-1.5 text-sm sm:text-base">
+            故事的结局一定是好的，如果不好，那一定是还没走到最后。
+          </p>
+        </div>
+      </div>
+
+      <div class="border-border/80 flex flex-wrap items-center gap-x-6 gap-y-2 border-t pt-3.5 text-sm">
+        {
+          socials.length > 0 && (
+            <div class="flex items-center">
+              <span class="text-muted-foreground me-2 whitespace-nowrap">
+                {t.home.socialLinks}:
+              </span>
+              <Socials />
+            </div>
+          )
+        }
+        <div class="flex items-center">
+          <span class="text-muted-foreground me-2 whitespace-nowrap">RSS 订阅:</span>
+          <a
+            target="_blank"
+            rel="noopener noreferrer"
+            href={`${import.meta.env.BASE_URL.replace(/\/?$/, "/")}rss.xml`}
+            class="text-accent inline-flex items-center gap-1 text-sm underline decoration-dashed underline-offset-4 hover:opacity-85"
+          >
+            <IconRss class="inline-block size-4 stroke-current stroke-2" />
+            <span>RSS</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    {
+      featuredPosts.length > 0 && (
+        <section id="featured" class="pt-10 pb-4">
+          <h2 class="mb-4 text-lg font-semibold tracking-wide">
+            {t.home.featured}
+          </h2>
+          <ul class="border-border border-t">
+            {featuredPosts.map(data => (
+              <Card variant="h3" {...data} />
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    {
+      recentPosts.length > 0 && (
+        <section id="recent-posts" class="pt-10 pb-4">
+          <h2 class="mb-4 text-lg font-semibold tracking-wide">
+            {t.home.recentPosts}
+          </h2>
+          <ul class="border-border border-t">
+            {recentPosts.slice(0, postsConfig.perIndex).map(data => (
+              <Card variant="h3" {...data} />
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    <div class="my-8 text-center">
+      <LinkButton href={getRelativeLocaleUrl(locale, "posts")}>
+        {t.home.allPosts}
+        <IconArrowRight class="inline-block rtl:-rotate-180" />
+      </LinkButton>
+    </div>
+  </main>
+  <Footer />
+</Layout>
+
+<script>
+  document.addEventListener("astro:page-load", () => {
+    const indexLayout = (document.querySelector("#main-content") as HTMLElement)
+      ?.dataset;
+    const baseRoot = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+    if (indexLayout?.layout) {
+      sessionStorage.setItem("backUrl", indexLayout.homePath ?? baseRoot);
+    }
+  });
+</script>

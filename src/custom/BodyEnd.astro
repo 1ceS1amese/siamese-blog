@@ -1,0 +1,43 @@
+---
+// Global lightweight copy-code handler for macOS code blocks across all pages.
+---
+
+<script>
+  function bindMacCodeCopy() {
+    if (document.documentElement.dataset.macCopyBound) return;
+    document.documentElement.dataset.macCopyBound = "1";
+
+    document.addEventListener("click", async event => {
+      const target = event.target as HTMLElement | null;
+      const button = target?.closest<HTMLButtonElement>("[data-code-copy]");
+      if (!button) return;
+
+      const wrapper = button.closest(".mac-code-block");
+      const code = wrapper?.querySelector("pre code");
+      const text = code?.textContent ?? "";
+      if (!text) return;
+
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        return;
+      }
+
+      button.textContent = "已复制";
+      button.classList.add("is-copied");
+
+      const prevTimer = Number(button.dataset.resetTimer);
+      if (prevTimer) window.clearTimeout(prevTimer);
+
+      const timer = window.setTimeout(() => {
+        button.textContent = "复制";
+        button.classList.remove("is-copied");
+        delete button.dataset.resetTimer;
+      }, 1500);
+      button.dataset.resetTimer = String(timer);
+    });
+  }
+
+  bindMacCodeCopy();
+  document.addEventListener("astro:page-load", bindMacCodeCopy);
+</script>

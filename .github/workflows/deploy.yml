@@ -1,0 +1,46 @@
+name: Deploy to EdgeOne Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: edgeone-deploy
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-deploy:
+    name: Build & Deploy (China Mainland)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build site
+        run: npm run build
+
+      - name: Deploy to EdgeOne Pages
+        env:
+          EDGEONE_PAGES_API_TOKEN: ${{ secrets.EDGEONE_PAGES_API_TOKEN }}
+        run: |
+          if [ -z "$EDGEONE_PAGES_API_TOKEN" ]; then
+            echo "::warning::EDGEONE_PAGES_API_TOKEN secret is not configured yet. Add it in GitHub Repo Settings -> Secrets and variables -> Actions to enable auto-deploy."
+            exit 0
+          fi
+          npx -y edgeone makers deploy ./dist -n siamese-blog -e production -a chinese-mainland -t "$EDGEONE_PAGES_API_TOKEN"

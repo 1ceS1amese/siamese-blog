@@ -1,0 +1,50 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { getPostUrl } from "@/utils/getPostPaths";
+import { getReadingStats } from "@/utils/readingTime";
+import { toTransitionName } from "@/utils/toTransitionName";
+import Datetime from "./Datetime.astro";
+
+type Props = {
+  variant?: "h2" | "h3";
+} & CollectionEntry<"posts">;
+
+const { variant: Heading = "h2", id, data, filePath, body } = Astro.props;
+
+const { title, description, tags = [], ...props } = data;
+const stats = getReadingStats(body);
+---
+
+<li
+  class="group border-border hover:border-s-accent hover:bg-muted/55 border-b border-s-[3px] border-s-transparent px-3.5 py-4 transition-colors"
+>
+  <a
+    href={getPostUrl(id, filePath, Astro.currentLocale)}
+    class:list={[
+      "text-foreground group-hover:text-accent inline-block text-lg font-semibold transition-colors",
+      "decoration-dashed underline-offset-4 hover:underline",
+      "focus-visible:no-underline focus-visible:underline-offset-0",
+    ]}
+  >
+    <Heading transition:name={toTransitionName(id)}>
+      {title}
+    </Heading>
+  </a>
+  <div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1.5">
+    <Datetime {...props} />
+    <span aria-hidden="true" class="text-muted-foreground text-xs">&middot;</span>
+    <span class="text-muted-foreground text-xs">约 {stats.wordsLabel}</span>
+    <span aria-hidden="true" class="text-muted-foreground text-xs">&middot;</span>
+    <span class="text-muted-foreground text-xs">{stats.readingTimeLabel}</span>
+    {
+      tags.slice(0, 3).map(tag => (
+        <span class="border-accent/35 bg-accent/10 text-accent rounded-[3px] border px-1.5 py-0.5 text-xs leading-none">
+          #{tag}
+        </span>
+      ))
+    }
+  </div>
+  <p class="text-muted-foreground mt-2 text-sm leading-relaxed">
+    {description}
+  </p>
+</li>
